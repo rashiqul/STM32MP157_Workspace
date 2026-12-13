@@ -21,6 +21,9 @@
 
     // ── Python (uv-managed .venv) ──────────────────────────────────────────────────
     "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    // Don't activate .venv in every new terminal: `just` puts .venv/bin on PATH itself.
+    "python.terminal.activateEnvironment": false,
+    "python-envs.terminal.autoActivationType": "off",
 
     // ── Keep generated files out of watchers and search ──────────────────────────────
     "files.watcherExclude": {

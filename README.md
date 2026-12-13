@@ -1,11 +1,14 @@
 # STM32MP157D-DK1 workspace
 
-Firmware for the **Cortex-M4** (`MCU/`, FreeRTOS) and Linux apps for the **Cortex-A7** (`MPU/`,
-OpenSTLinux) on the STM32MP157D-DK1. It uses VS Code, CMake, Ninja, `just` and `uv`, with no
-STM32CubeIDE or CubeMX. Build output goes to `build_mcu/` and `build_mpu/`.
+Development workspace for the STM32MP157D-DK1: a dual Cortex-A7 running Linux, next to a
+Cortex-M4 for real-time firmware.
 
-Details for each side: [MCU/README.md](MCU/README.md) (firmware, scheduler, memory map) and
-[MPU/README.md](MPU/README.md) (Linux apps, SDK).
+| Folder | Core | What it holds |
+|---|---|---|
+| [MCU/](MCU/README.md) | Cortex-M4 | FreeRTOS firmware: platform, feature modules, unit-tested libraries |
+| [MPU/](MPU/README.md) | Cortex-A7 | OpenSTLinux apps, cross-built with ST's SDK and deployed over SSH |
+
+Everything is driven from the command line with `just`, CMake and `uv`, and debugged in VS Code.
 
 ## Commands
 

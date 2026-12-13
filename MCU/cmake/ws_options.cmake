@@ -1,5 +1,5 @@
 # ******************************************************************************
-#  ws_options.cmake — shared compile options for MCU and MPU projects.
+#  ws_options.cmake — compile options: warnings, host coverage and sanitizers.
 #
 #  Provides:
 #    ws::warnings        INTERFACE target with the project warning set

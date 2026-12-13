@@ -2,7 +2,7 @@
 #  MCU (Cortex-M4) project.
 #
 #  Two build flavours from one tree (see CMakePresets.json):
-#    cm4-*   cross build: platform + STM32Cube + libs + apps   -> build_mcu/cm4-*
+#    cm4-*   cross build: platform + STM32Cube + libs + apps   -> build_mcu/cm4-*/bin/cm4_firmware.elf
 #    host*   x64 build:   libs + unit tests only               -> build_mcu/host*
 # ******************************************************************************
 cmake_minimum_required(VERSION 3.25)
@@ -12,7 +12,7 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake" "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(ws_options)
 
 # Hardware-independent code: builds for both the M4 and the host.

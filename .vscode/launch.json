@@ -14,7 +14,7 @@
             "gdbPath": "gdb-multiarch",
             "objdumpPath": "${env:HOME}/Tools/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build_mcu/cm4-debug/bin/blinky.elf",
+            "executable": "${workspaceFolder}/build_mcu/cm4-debug/bin/cm4_firmware.elf",
             "configFiles": ["${workspaceFolder}/MCU/platform/stm32mp157d-dk1/openocd.cfg"],
             "preLaunchTask": "build-mcu",
             "overrideLaunchCommands": [
@@ -37,7 +37,7 @@
             "gdbPath": "gdb-multiarch",
             "objdumpPath": "${env:HOME}/Tools/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-objdump",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build_mcu/cm4-debug/bin/blinky.elf",
+            "executable": "${workspaceFolder}/build_mcu/cm4-debug/bin/cm4_firmware.elf",
             "configFiles": ["${workspaceFolder}/MCU/platform/stm32mp157d-dk1/openocd.cfg"],
             "rtos": "FreeRTOS"
         },
@@ -51,10 +51,10 @@
             "program": "${workspaceFolder}/build_mpu/a7-debug/bin/hello",
             "cwd": "${workspaceFolder}",
             "MIMode": "gdb",
-            "miDebuggerPath": "${env:HOME}/Tools/ostl-sdk-6.18-yocto-wrynose-mpu-v26.11.06/sysroots/x86_64-ostl_sdk-linux/usr/bin/arm-ostl-linux-gnueabi/arm-ostl-linux-gnueabi-gdb",
+            "miDebuggerPath": "${workspaceFolder}/MPU/sdk/sysroots/x86_64-ostl_sdk-linux/usr/bin/arm-ostl-linux-gnueabi/arm-ostl-linux-gnueabi-gdb",
             "miDebuggerServerAddress": "192.168.7.1:2345",
             "setupCommands": [
-                { "text": "set sysroot ${env:HOME}/Tools/ostl-sdk-6.18-yocto-wrynose-mpu-v26.11.06/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi" },
+                { "text": "set sysroot ${workspaceFolder}/MPU/sdk/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi" },
                 { "text": "set debuginfod enabled off" },
                 { "text": "-enable-pretty-printing", "ignoreFailures": true }
             ],

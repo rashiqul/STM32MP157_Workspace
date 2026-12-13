@@ -24,8 +24,8 @@ openocd_cfg := root / "MCU/platform/stm32mp157d-dk1/openocd.cfg"
 export VIRTUAL_ENV := root / ".venv"
 export PATH := root / ".venv/bin" + ":" + home_directory() / ".local/bin" + ":" + env_var("PATH")
 
-# Firmware to build/flash (MCU/apps/<APP>), Cortex-M4 build type, and Linux target for remoteproc.
-app        := env_var_or_default("APP", "blinky")
+# Cortex-M4 firmware image (MCU/platform/stm32mp157d-dk1), build type, and Linux target for remoteproc.
+firmware   := "cm4_firmware"
 build_type := env_var_or_default("BUILD_TYPE", "debug")
 board      := env_var_or_default("BOARD", "root@192.168.7.1")
 
@@ -34,10 +34,10 @@ stlink_id := env_var_or_default("STLINK_ID", "0483:3752")
 usbipd    := env_var_or_default("USBIPD", "/mnt/c/Program Files/usbipd-win/usbipd.exe")
 
 cm4_preset := "cm4-" + build_type
-cm4_elf    := root / "build_mcu" / cm4_preset / "bin" / app + ".elf"
+cm4_elf    := root / "build_mcu" / cm4_preset / "bin" / firmware + ".elf"
 
-# OpenSTLinux SDK (Cortex-A7 cross toolchain), installed by ST's installer into ~/Tools.
-export OSTL_SDK_DIR := tools_dir / "ostl-sdk-" + replace(env_var("OSTL_DISTRO"), "openstlinux-", "")
+# OpenSTLinux SDK (Cortex-A7 cross toolchain): installed inside the workspace, not tracked by git.
+export OSTL_SDK_DIR := env_var_or_default("OSTL_SDK_DIR", root / "MPU/sdk")
 a7_preset := "a7-" + build_type
 a7_bin    := root / "build_mpu" / a7_preset / "bin"
 
@@ -73,6 +73,24 @@ cmake-build project preset: venv
     cd {{root}}/{{project}} && cmake --preset {{preset}} --log-level=WARNING
     cd {{root}}/{{project}} && cmake --build --preset {{preset}} --parallel
 
+# Install ST's OpenSTLinux SDK archive (MP1-DEV-x86 .tar.gz) into MPU/sdk (gitignored)
+install-mpu-sdk archive:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dest="{{OSTL_SDK_DIR}}"
+    [ -f "{{archive}}" ] || { echo "No such file: {{archive}}" >&2; exit 1; }
+    case "$(basename "{{archive}}")" in
+        *"${OSTL_DISTRO}"*) ;;
+        *) echo "Archive does not match OSTL_DISTRO=${OSTL_DISTRO} (tools/versions.env)" >&2; exit 1 ;;
+    esac
+    [ ! -e "$dest" ] || { echo "$dest already exists; remove it first to reinstall" >&2; exit 1; }
+    tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+    echo "Extracting {{archive}}..."
+    tar -xzf "{{archive}}" -C "$tmp"
+    # The installer writes $dest into the binaries: the SDK only works at this path.
+    sh "$tmp"/*/sdk/*-toolchain-*.sh -y -d "$dest"
+    echo "SDK installed: $dest"
+
 # ── Build ────────────────────────────────────────────────────────────────────────
 
 # Build hardware-independent app code (MCU + MPU libs and unit tests) for x64
@@ -86,7 +104,7 @@ build-mpu: _sdk (cmake-build "MPU" a7_preset)
 
 [private]
 _sdk:
-    @[ -d "{{OSTL_SDK_DIR}}" ] || { echo "OpenSTLinux SDK not found: {{OSTL_SDK_DIR}} (see MPU/README.md)" >&2; exit 1; }
+    @[ -d "{{OSTL_SDK_DIR}}" ] || { echo "OpenSTLinux SDK not found: {{OSTL_SDK_DIR}} (run: just install-mpu-sdk <archive>)" >&2; exit 1; }
 
 # ── Test ───────────────────────────────────────────────────────────────────────────
 
@@ -289,5 +307,5 @@ clean:
 # clean + Python env, caches and stray tool artifacts
 clean-all: clean
     rm -rf {{root}}/.venv {{root}}/.cache
-    find {{root}} -path {{root}}/.git -prune -o \
+    find {{root}} \( -path {{root}}/.git -o -path {{root}}/MPU/sdk \) -prune -o \
         \( -name __pycache__ -o -name '*.gcda' -o -name '*.gcno' \) -prune -exec rm -rf {} +

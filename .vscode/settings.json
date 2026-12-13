@@ -4,7 +4,7 @@
     // (MCU/ -> build_mcu/cm4-debug, MCU/tests/ -> build_mcu/host, MPU/ -> build_mpu/host),
     // so the clangd index lives inside the build folders, not in the repo root.
     "clangd.arguments": [
-        "--query-driver=${userHome}/Tools/arm-gnu-toolchain-*/bin/arm-none-eabi-*,${userHome}/Tools/ostl-sdk-*/sysroots/x86_64-ostl_sdk-linux/usr/bin/arm-ostl-linux-gnueabi/arm-ostl-linux-gnueabi-*,/usr/bin/gcc*,/usr/bin/g++*,/usr/bin/c++,/usr/bin/cc",
+        "--query-driver=${userHome}/Tools/arm-gnu-toolchain-*/bin/arm-none-eabi-*,${workspaceFolder}/MPU/sdk/sysroots/x86_64-ostl_sdk-linux/usr/bin/arm-ostl-linux-gnueabi/arm-ostl-linux-gnueabi-*,/usr/bin/gcc*,/usr/bin/g++*,/usr/bin/c++,/usr/bin/cc",
         "--background-index",
         "--header-insertion=never",
         "--clang-tidy=false"
@@ -26,12 +26,14 @@
     "files.watcherExclude": {
         "**/build_mcu/**": true,
         "**/build_mpu/**": true,
-        "**/.venv/**": true
+        "**/.venv/**": true,
+        "**/MPU/sdk/**": true
     },
     "search.exclude": {
         "build_mcu": true,
         "build_mpu": true,
-        ".venv": true
+        ".venv": true,
+        "MPU/sdk": true
     },
     "files.associations": {
         "justfile": "just",

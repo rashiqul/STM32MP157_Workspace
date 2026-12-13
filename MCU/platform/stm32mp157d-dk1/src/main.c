@@ -1,9 +1,9 @@
 /* USER CODE BEGIN Header */
 /**
   ******************************************************************************
-  * @file    apps/blinky/src/main.c
-  * @brief   STM32MP157D-DK1 Cortex-M4 blinky on FreeRTOS: HAL + clock init, then the
-  *          fixed-rate scheduler (1/20/100/1000 ms tasks). LED logic is in app_tasks.c.
+  * @file    platform/stm32mp157d-dk1/src/main.c
+  * @brief   STM32MP157D-DK1 Cortex-M4 entry point: HAL + clock init, then the
+  *          fixed-rate scheduler (1/20/100/1000 ms tasks). Features run from app_tasks.c.
   *          Derived from STM32CubeMP1 Projects/STM32MP157C-DK2/Templates.
   ******************************************************************************
   * @attention

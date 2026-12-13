@@ -2,6 +2,9 @@
 /build_mcu/
 /build_mpu/
 
+# OpenSTLinux SDK, installed in place by `just install-mpu-sdk` (5.5 GB, ST license, absolute paths)
+/MPU/sdk/
+
 # Python env (uv) and caches
 /.venv/
 __pycache__/

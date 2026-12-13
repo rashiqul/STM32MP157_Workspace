@@ -1,0 +1,40 @@
+{
+    // ── C/C++ language server: clangd ───────────────────────────────────────
+    // Each project picks its own compile database via a .clangd file
+    // (MCU/ -> build_mcu/cm4-debug, MCU/tests/ -> build_mcu/host, MPU/ -> build_mpu/host),
+    // so the clangd index lives inside the build folders, not in the repo root.
+    "clangd.arguments": [
+        "--query-driver=${userHome}/Tools/arm-gnu-toolchain-*/bin/arm-none-eabi-*,/usr/bin/gcc*,/usr/bin/g++*,/usr/bin/c++,/usr/bin/cc",
+        "--background-index",
+        "--header-insertion=never",
+        "--clang-tidy=false"
+    ],
+    "C_Cpp.intelliSenseEngine": "disabled",
+
+    // ── CMake Tools (optional; `just` is the primary entry point) ───────────────
+    "cmake.sourceDirectory": [
+        "${workspaceFolder}/MCU",
+        "${workspaceFolder}/MPU"
+    ],
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": false,
+
+    // ── Python (uv-managed .venv) ──────────────────────────────────────────────────
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+
+    // ── Keep generated files out of watchers and search ──────────────────────────────
+    "files.watcherExclude": {
+        "**/build_mcu/**": true,
+        "**/build_mpu/**": true,
+        "**/.venv/**": true
+    },
+    "search.exclude": {
+        "build_mcu": true,
+        "build_mpu": true,
+        ".venv": true
+    },
+    "files.associations": {
+        "justfile": "just",
+        "*.ld": "linkerscript"
+    }
+}

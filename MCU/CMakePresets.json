@@ -1,0 +1,68 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build_mcu/${presetName}",
+      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" }
+    },
+    {
+      "name": "cm4-base",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": { "ARM_TOOLCHAIN_DIR": "$env{ARM_TOOLCHAIN_DIR}" }
+    },
+    {
+      "name": "cm4-debug",
+      "displayName": "Cortex-M4 Debug",
+      "inherits": "cm4-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "cm4-release",
+      "displayName": "Cortex-M4 Release",
+      "inherits": "cm4-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "host",
+      "displayName": "Host x64 (libs + unit tests)",
+      "inherits": "base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "host-coverage",
+      "displayName": "Host x64 coverage + ASan/UBSan",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "WS_COVERAGE": "ON",
+        "WS_SANITIZE": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "cm4-debug", "configurePreset": "cm4-debug" },
+    { "name": "cm4-release", "configurePreset": "cm4-release" },
+    { "name": "host", "configurePreset": "host" },
+    { "name": "host-coverage", "configurePreset": "host-coverage" }
+  ],
+  "testPresets": [
+    {
+      "name": "host",
+      "configurePreset": "host",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "ignore" }
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "ignore" }
+    }
+  ]
+}

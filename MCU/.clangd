@@ -1,0 +1,2 @@
+CompileFlags:
+  CompilationDatabase: ../build_mcu/cm4-debug

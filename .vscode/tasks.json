@@ -1,0 +1,34 @@
+{
+    // Every task delegates to the justfile so the terminal and VS Code behave the same.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build-mcu",
+            "type": "shell",
+            "command": "just build-mcu",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}/MCU"]
+            }
+        },
+        {
+            "label": "build (host x64)",
+            "type": "shell",
+            "command": "just build",
+            "group": "build",
+            "problemMatcher": {
+                "base": "$gcc",
+                "fileLocation": ["autoDetect", "${workspaceFolder}"]
+            }
+        },
+        { "label": "configure", "type": "shell", "command": "just configure", "problemMatcher": [] },
+        { "label": "test", "type": "shell", "command": "just test", "group": "test", "problemMatcher": [] },
+        { "label": "coverage", "type": "shell", "command": "just coverage", "group": "test", "problemMatcher": [] },
+        { "label": "attach-mcu", "type": "shell", "command": "just attach-mcu", "problemMatcher": [] },
+        { "label": "flash-mcu (jtag)", "type": "shell", "command": "just flash-mcu jtag", "problemMatcher": [] },
+        { "label": "flash-mcu (remoteproc)", "type": "shell", "command": "just flash-mcu remoteproc", "problemMatcher": [] },
+        { "label": "clean", "type": "shell", "command": "just clean", "problemMatcher": [] },
+        { "label": "clean-all", "type": "shell", "command": "just clean-all", "problemMatcher": [] }
+    ]
+}

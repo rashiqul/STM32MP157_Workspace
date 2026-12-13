@@ -1,0 +1,15 @@
+[project]
+name = "stm32mp157-workspace"
+version = "0.1.0"
+description = "Host tooling for the STM32MP157D-DK1 MCU/MPU workspace"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ninja>=1.11",   # CMake generator
+    "gcovr>=8.0",    # coverage reports for `just coverage`
+]
+
+[tool.uv]
+package = false

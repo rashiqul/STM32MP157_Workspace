@@ -1,0 +1,11 @@
+mcu_add_firmware(blinky
+    SOURCES
+        src/main.c
+        src/app_tasks.c
+        src/stm32mp1xx_it.c
+        src/stm32mp1xx_hal_msp.c
+    INCLUDES
+        include
+    LIBS
+        mcu::rtos
+        mcu::heartbeat)

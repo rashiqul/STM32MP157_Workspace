@@ -1,0 +1,20 @@
+# Build output (all artifacts, compile DBs, clangd index, coverage reports)
+/build_mcu/
+/build_mpu/
+
+# Python env (uv) and caches
+/.venv/
+__pycache__/
+*.py[cod]
+.cache/
+
+# Coverage data outside build folders (should not happen, but never commit it)
+*.gcda
+*.gcno
+
+# Editor state
+.vscode/.cortex-debug.*
+*.code-workspace
+*.swp
+*~
+

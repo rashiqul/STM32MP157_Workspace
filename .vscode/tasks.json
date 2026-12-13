@@ -28,6 +28,21 @@
         { "label": "attach-mcu", "type": "shell", "command": "just attach-mcu", "problemMatcher": [] },
         { "label": "flash-mcu (jtag)", "type": "shell", "command": "just flash-mcu jtag", "problemMatcher": [] },
         { "label": "flash-mcu (remoteproc)", "type": "shell", "command": "just flash-mcu remoteproc", "problemMatcher": [] },
+        { "label": "build-mpu", "type": "shell", "command": "just build-mpu", "group": "build",
+          "problemMatcher": { "base": "$gcc", "fileLocation": ["autoDetect", "${workspaceFolder}/MPU"] } },
+        { "label": "run-mpu (hello)", "type": "shell", "command": "just run-mpu hello", "problemMatcher": [] },
+        {
+            // Background task for launch.json: ready once gdbserver listens on the board.
+            "label": "debug-mpu (hello)",
+            "type": "shell",
+            "command": "just debug-mpu hello",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "gdbserver",
+                "pattern": { "regexp": "^__never_matches__$" },
+                "background": { "activatesOnStart": true, "beginsPattern": "^ssh ", "endsPattern": "Listening on port" }
+            }
+        },
         { "label": "clean", "type": "shell", "command": "just clean", "problemMatcher": [] },
         { "label": "clean-all", "type": "shell", "command": "just clean-all", "problemMatcher": [] }
     ]

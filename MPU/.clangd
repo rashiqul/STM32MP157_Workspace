@@ -1,2 +1,2 @@
 CompileFlags:
-  CompilationDatabase: ../build_mpu/host
+  CompilationDatabase: ../build_mpu/a7-debug

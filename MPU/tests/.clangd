@@ -1,0 +1,3 @@
+# Unit tests are host-only: use the x64 compile database.
+CompileFlags:
+  CompilationDatabase: ../../build_mpu/host

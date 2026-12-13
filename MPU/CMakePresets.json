@@ -1,20 +1,55 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "base",
       "hidden": true,
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/../build_mpu/${presetName}",
-      "cacheVariables": { "CMAKE_EXPORT_COMPILE_COMMANDS": "ON" },
-      "warnings": { "unusedCli": false }
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      },
+      "warnings": {
+        "unusedCli": false
+      }
+    },
+    {
+      "name": "a7-base",
+      "hidden": true,
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/ostl-sdk.cmake",
+      "cacheVariables": {
+        "OSTL_SDK_DIR": "$env{OSTL_SDK_DIR}"
+      }
+    },
+    {
+      "name": "a7-debug",
+      "displayName": "Cortex-A7 Debug (OpenSTLinux SDK)",
+      "inherits": "a7-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "a7-release",
+      "displayName": "Cortex-A7 Release (OpenSTLinux SDK)",
+      "inherits": "a7-base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     },
     {
       "name": "host",
       "displayName": "Host x64 (libs + unit tests)",
       "inherits": "base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     },
     {
       "name": "host-coverage",
@@ -28,21 +63,43 @@
     }
   ],
   "buildPresets": [
-    { "name": "host", "configurePreset": "host" },
-    { "name": "host-coverage", "configurePreset": "host-coverage" }
+    {
+      "name": "a7-debug",
+      "configurePreset": "a7-debug"
+    },
+    {
+      "name": "a7-release",
+      "configurePreset": "a7-release"
+    },
+    {
+      "name": "host",
+      "configurePreset": "host"
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage"
+    }
   ],
   "testPresets": [
     {
       "name": "host",
       "configurePreset": "host",
-      "output": { "outputOnFailure": true },
-      "execution": { "noTestsAction": "ignore" }
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "ignore"
+      }
     },
     {
       "name": "host-coverage",
       "configurePreset": "host-coverage",
-      "output": { "outputOnFailure": true },
-      "execution": { "noTestsAction": "ignore" }
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "ignore"
+      }
     }
   ]
 }

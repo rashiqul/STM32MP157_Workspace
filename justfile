@@ -36,6 +36,11 @@ usbipd    := env_var_or_default("USBIPD", "/mnt/c/Program Files/usbipd-win/usbip
 cm4_preset := "cm4-" + build_type
 cm4_elf    := root / "build_mcu" / cm4_preset / "bin" / app + ".elf"
 
+# OpenSTLinux SDK (Cortex-A7 cross toolchain), installed by ST's installer into ~/Tools.
+export OSTL_SDK_DIR := tools_dir / "ostl-sdk-" + replace(env_var("OSTL_DISTRO"), "openstlinux-", "")
+a7_preset := "a7-" + build_type
+a7_bin    := root / "build_mpu" / a7_preset / "bin"
+
 # List available recipes
 default:
     @just --list --unsorted
@@ -55,7 +60,9 @@ configure: setup
     cd {{root}}/MCU && cmake --preset host-coverage --log-level=WARNING
     cd {{root}}/MPU && cmake --preset host --log-level=WARNING
     cd {{root}}/MPU && cmake --preset host-coverage --log-level=WARNING
-    @echo "Configured: build_mcu/{cm4-debug,host,host-coverage}, build_mpu/{host,host-coverage}"
+    @if [ -d "{{OSTL_SDK_DIR}}" ]; then cd {{root}}/MPU && cmake --preset a7-debug --log-level=WARNING; \
+     else echo "OpenSTLinux SDK not installed ({{OSTL_SDK_DIR}}): skipping build_mpu/a7-debug"; fi
+    @echo "Configured: build_mcu/{cm4-debug,host,host-coverage}, build_mpu/{a7-debug,host,host-coverage}"
 
 [private]
 venv:
@@ -74,10 +81,12 @@ build: (cmake-build "MCU" "host") (cmake-build "MPU" "host")
 # Cross-build the Cortex-M4 firmware (BUILD_TYPE=debug|release)
 build-mcu: (cmake-build "MCU" cm4_preset)
 
-# Cross-build the Cortex-A7 Linux side (placeholder until the OpenSTLinux SDK is set up)
-build-mpu:
-    @echo "MPU cross-build is not set up yet: install the OpenSTLinux SDK (see MPU/README.md)." >&2
-    @exit 1
+# Cross-build the Cortex-A7 Linux apps with the OpenSTLinux SDK (BUILD_TYPE=debug|release)
+build-mpu: _sdk (cmake-build "MPU" a7_preset)
+
+[private]
+_sdk:
+    @[ -d "{{OSTL_SDK_DIR}}" ] || { echo "OpenSTLinux SDK not found: {{OSTL_SDK_DIR}} (see MPU/README.md)" >&2; exit 1; }
 
 # ── Test ───────────────────────────────────────────────────────────────────────────
 
@@ -196,6 +205,21 @@ flash-mcu method="jtag": build-mcu
     *)
         echo "unknown method '{{method}}' (use: jtag | remoteproc)" >&2; exit 1 ;;
     esac
+
+# Copy a Cortex-A7 app to the board (/usr/local/bin) over SSH
+deploy-mpu app="hello": build-mpu
+    @[ -x "{{a7_bin}}/{{app}}" ] || { echo "No app '{{app}}' in {{a7_bin}} (MPU/apps/<name>)" >&2; exit 1; }
+    ssh {{board}} 'mkdir -p /usr/local/bin'
+    scp -q "{{a7_bin}}/{{app}}" "{{board}}:/usr/local/bin/{{app}}"
+    @echo "Deployed {{app}} -> {{board}}:/usr/local/bin/{{app}}"
+
+# Deploy a Cortex-A7 app and run it on the board (extra args are passed to the app)
+run-mpu app="hello" *args: (deploy-mpu app)
+    ssh -t {{board}} /usr/local/bin/{{app}} {{args}}
+
+# Deploy an app and start it under gdbserver on the board (port 2345); used by launch.json
+debug-mpu app="hello": (deploy-mpu app)
+    ssh {{board}} 'killall -q gdbserver; exec gdbserver :2345 /usr/local/bin/{{app}}'
 
 # Write the OpenSTLinux Starter Package to the board's SD card over USB-C (DFU)
 [confirm("This ERASES the SD card in the board and writes OpenSTLinux. Continue? [y/N]")]

@@ -20,7 +20,10 @@ just flash-mcu    # load + run the M4 firmware over ST-LINK (engineering boot)
 | `just configure` | Runs `setup`, then `uv lock` + `uv sync` (.venv: ninja, gcovr) and configures every CMake preset (fetches GoogleTest, writes compile DBs for clangd) |
 | `just build` | Builds the hardware-independent code (MCU and MPU `libs/`, unit tests) for x64 |
 | `just build-mcu` | Cross-builds the M4 firmware. `BUILD_TYPE=release` selects `cm4-release`, `APP=<name>` picks the app |
-| `just build-mpu` | Cross-builds for the A7. *Placeholder* until the OpenSTLinux SDK is set up |
+| `just build-mpu` | Cross-builds the A7 Linux apps (`MPU/apps/*`) with the OpenSTLinux SDK -> `build_mpu/a7-debug/bin/` (`BUILD_TYPE=release` for `a7-release`) |
+| `just deploy-mpu [app]` | Builds and copies an app to `/usr/local/bin` on the board over SSH (default `hello`) |
+| `just run-mpu [app] [args...]` | Deploys an app and runs it on the board, with its output in your terminal |
+| `just debug-mpu [app]` | Deploys an app and starts it under `gdbserver :2345`; used by the *MPU: debug* launch configuration |
 | `just test` | Runs the unit tests on x64 |
 | `just coverage` | Runs the unit tests with coverage + sanitizers; HTML in `build_*/host-coverage/coverage/` |
 | `just attach-mcu` | Forwards the board's ST-LINK into WSL with usbipd (binds once, with a UAC prompt) |
@@ -49,13 +52,17 @@ Debugging uses `.vscode/launch.json` (Cortex-Debug + OpenOCD + gdb-multiarch). I
 │   ├── platform/stm32mp157d-dk1/  # linker script, startup, system, HAL/BSP config, openocd.cfg
 │   ├── cmake/             #   arm-none-eabi toolchain, STM32Cube targets, firmware helper
 │   └── third_party/STM32CubeMP1/  # ST package v1.7.0, vendored read-only
-├── MPU/                   # Cortex-A7 Linux side (placeholder, see MPU/README.md)
+├── MPU/                   # Cortex-A7 Linux userspace
+│   ├── apps/<app>/        #   Linux apps, cross-built with the OpenSTLinux SDK
+│   ├── libs/<lib>/        #   hardware-independent code, also builds for x64
+│   ├── tests/             #   GoogleTest unit tests for libs/ (x64 only)
+│   └── cmake/             #   SDK toolchain wrapper, app helper
 ├── build_mcu/             # (generated) cm4-debug, cm4-release, host, host-coverage
-└── build_mpu/             # (generated) host, host-coverage; a7-* later
+└── build_mpu/             # (generated) a7-debug, a7-release, host, host-coverage
 ```
 
 All generated files go in `build_mcu/`, `build_mpu/` or `.venv/`, including compile databases,
-the clangd index, GoogleTest sources and coverage reports. The toolchains live in `~/Tools`.
+the clangd index, GoogleTest sources and coverage reports. The toolchains (Arm GCC, OpenOCD, OpenSTLinux SDK) live in `~/Tools`.
 
 ## Cortex-M4 runtime
 

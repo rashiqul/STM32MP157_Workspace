@@ -40,6 +40,26 @@
             "executable": "${workspaceFolder}/build_mcu/cm4-debug/bin/blinky.elf",
             "configFiles": ["${workspaceFolder}/MCU/platform/stm32mp157d-dk1/openocd.cfg"],
             "rtos": "FreeRTOS"
+        },
+        {
+            // Cortex-A7 Linux app: deploys build_mpu/a7-debug/bin/<app>, starts it under
+            // gdbserver on the board (task "debug-mpu"), then connects the SDK's GDB.
+            // Change "hello" here and in the task to debug another app.
+            "name": "MPU: debug hello on board",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build_mpu/a7-debug/bin/hello",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "${env:HOME}/Tools/ostl-sdk-6.18-yocto-wrynose-mpu-v26.11.06/sysroots/x86_64-ostl_sdk-linux/usr/bin/arm-ostl-linux-gnueabi/arm-ostl-linux-gnueabi-gdb",
+            "miDebuggerServerAddress": "192.168.7.1:2345",
+            "setupCommands": [
+                { "text": "set sysroot ${env:HOME}/Tools/ostl-sdk-6.18-yocto-wrynose-mpu-v26.11.06/sysroots/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi" },
+                { "text": "set debuginfod enabled off" },
+                { "text": "-enable-pretty-printing", "ignoreFailures": true }
+            ],
+            "stopAtEntry": true,
+            "preLaunchTask": "debug-mpu (hello)"
         }
     ]
 }

@@ -159,6 +159,10 @@ attach-mcu:
         exit 1
     fi
 
+# Serial console of the board (ST-LINK VCP, 115200). Exit with Ctrl+]
+console port="/dev/ttyACM0" baud="115200": attach-mcu venv
+    python -m serial.tools.miniterm --eol CR --raw --exit-char 29 {{port}} {{baud}}
+
 # ── Flash / deploy ─────────────────────────────────────────────────────────────────
 
 # Load M4 firmware. method=jtag: RAM load over ST-LINK (engineering boot); method=remoteproc: via Linux
@@ -193,10 +197,64 @@ flash-mcu method="jtag": build-mcu
         echo "unknown method '{{method}}' (use: jtag | remoteproc)" >&2; exit 1 ;;
     esac
 
-# Flash the Linux image to the board (placeholder until STM32CubeProgrammer + images are set up)
+# Write the OpenSTLinux Starter Package to the board's SD card over USB-C (DFU)
+[confirm("This ERASES the SD card in the board and writes OpenSTLinux. Continue? [y/N]")]
 flash-mpu:
-    @echo "MPU flashing is not set up yet: needs STM32CubeProgrammer + OpenSTLinux images (see MPU/README.md)." >&2
-    @exit 1
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    # 1. STM32CubeProgrammer CLI. Default: the Windows install, which handles the DFU
+    #    device natively (it disconnects and reconnects during flashing, which usbipd
+    #    forwarding into WSL does not follow well). Override with CUBEPROG=<path>.
+    cli="${CUBEPROG:-}"
+    if [ -z "$cli" ]; then
+        for c in "/mnt/c/Program Files/STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe" \
+                 "{{tools_dir}}/STM32CubeProgrammer/bin/STM32_Programmer_CLI" \
+                 "$(command -v STM32_Programmer_CLI || true)"; do
+            [ -n "$c" ] && [ -x "$c" ] && { cli="$c"; break; }
+        done
+    fi
+    [ -n "$cli" ] || { cat >&2 <<'MSG'
+    STM32CubeProgrammer not found. Install the Windows version (it also installs the USB DFU driver):
+      https://www.st.com/en/development-tools/stm32cubeprog.html  (default install folder)
+    MSG
+    exit 1; }
+
+    # 2. Flash layout from the Starter Package in {{tools_dir}}.
+    tsv="$(find "{{tools_dir}}" -path '*openstlinux*' -name "${MPU_FLASHLAYOUT}" -print -quit 2>/dev/null || true)"
+    [ -n "$tsv" ] || { cat >&2 <<MSG
+    ${MPU_FLASHLAYOUT} not found under {{tools_dir}}.
+    Download the STM32MP1 Starter Package ${OSTL_RELEASE} (${OSTL_DISTRO}) and extract it there:
+      https://www.st.com/en/embedded-software/stm32mp1starter.html
+      tar -xzf en.flash-stm32mp1-*.tar.gz -C {{tools_dir}}
+    MSG
+    exit 1; }
+    images="$(cd "$(dirname "$tsv")/../.." && pwd)"   # .../images/stm32mp1 (tsv paths are relative to it)
+    rel="${tsv#"$images"/}"
+
+    # 3. The board must be in USB boot mode and connected on the USB OTG port.
+    if ! "$cli" -l usb 2>/dev/null | tr -d '\r' | grep -q 'USB1'; then
+        cat >&2 <<'MSG'
+    No STM32 device in DFU mode. On the DK1:
+      - USB-C cable on CN7 (USB OTG), not only on CN6 (power)
+      - SW1: BOOT0 = OFF, BOOT2 = OFF (USB/UART boot), then press RESET (B2)
+    Then run: just flash-mpu
+    MSG
+        exit 1
+    fi
+
+    # 4. Flash. The CLI runs from the images folder because the .tsv uses relative paths.
+    echo "Flashing $rel"
+    echo "  from $images"
+    cd "$images"
+    "$cli" -c port=usb1 -w "$rel"
+
+    cat <<'MSG'
+
+    Done. To boot Linux from the SD card:
+      - SW1: BOOT0 = ON, BOOT2 = ON, then press RESET (B2)
+      - Console: /dev/ttyACM0 at 115200 (ST-LINK serial port; run `just attach-mcu` first)
+    MSG
 
 # ── Clean ─────────────────────────────────────────────────────────────────────────────
 

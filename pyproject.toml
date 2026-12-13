@@ -9,6 +9,7 @@ dependencies = []
 dev = [
     "ninja>=1.11",   # CMake generator
     "gcovr>=8.0",    # coverage reports for `just coverage`
+    "pyserial>=3.5", # serial console for `just console` (miniterm)
 ]
 
 [tool.uv]

@@ -24,8 +24,9 @@ just flash-mcu    # load + run the M4 firmware over ST-LINK (engineering boot)
 | `just test` | Runs the unit tests on x64 |
 | `just coverage` | Runs the unit tests with coverage + sanitizers; HTML in `build_*/host-coverage/coverage/` |
 | `just attach-mcu` | Forwards the board's ST-LINK into WSL with usbipd (binds once, with a UAC prompt) |
+| `just console` | Serial console on the ST-LINK port (`/dev/ttyACM0`, 115200) via pyserial miniterm; exit with Ctrl+] |
 | `just flash-mcu [jtag\|remoteproc]` | `jtag`: RAM load over ST-LINK. `remoteproc`: scp to the board and start through Linux (`BOARD=root@<ip>`) |
-| `just flash-mpu` | Flashes the Linux image. *Placeholder* |
+| `just flash-mpu` | Writes the OpenSTLinux Starter Package (v7.0.0) to the board's SD card over USB-C/DFU with STM32CubeProgrammer. Asks before erasing |
 | `just clean` | Deletes `build_mcu/` and `build_mpu/` |
 | `just clean-all` | `clean` plus `.venv`, caches and stray coverage files |
 
@@ -97,7 +98,7 @@ OpenOCD --libusb--> ST-LINK (USB, forwarded by usbipd) --SWD--> STM32MP157 Corte
    shows a Windows UAC prompt (one time). It also exposes the ST-LINK serial port as `/dev/ttyACM0`.
    To give the ST-LINK back to Windows, run `usbipd detach --hardware-id 0483:3752` and then `usbipd unbind ...`.
 3. For `flash-mcu jtag` and debugging, set **engineering boot**: SW1 BOOT0 = OFF, BOOT2 = ON
-   (UM2534 boot-mode table). Power-cycle after changing the switches.
+   (UM2637 boot-mode table). Power-cycle after changing the switches.
 4. For `flash-mcu remoteproc`, boot Linux from SD (BOOT0 = BOOT2 = ON). The board must be
    reachable over SSH (`BOARD=root@<ip>`, default `root@192.168.7.1` over USB-C gadget networking).
 

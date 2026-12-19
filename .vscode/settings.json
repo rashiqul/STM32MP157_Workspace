@@ -29,12 +29,14 @@
     "files.watcherExclude": {
         "**/build_mcu/**": true,
         "**/build_mpu/**": true,
+        "**/build_x86/**": true,
         "**/.venv/**": true,
         "**/MPU/sdk/**": true
     },
     "search.exclude": {
         "build_mcu": true,
         "build_mpu": true,
+        "build_x86": true,
         ".venv": true,
         "MPU/sdk": true
     },

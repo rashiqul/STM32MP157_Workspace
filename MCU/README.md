@@ -17,7 +17,7 @@ edit MCU/apps/<feature>  ->  just build-mcu  ->  just flash-mcu               (S
 | `just attach-mcu` | Forwards the ST-LINK into WSL (run after each replug) |
 | `just flash-mcu` | Loads the ELF into RAM over ST-LINK and starts it. Needs engineering boot |
 | `just flash-mcu remoteproc` | Copies the ELF to `/lib/firmware` on the board and starts it through Linux remoteproc |
-| `just test` / `just coverage` | `libs/` unit tests on x64 (coverage + ASan/UBSan) |
+| `just test` / `just coverage` | Unit tests on x86 in `build_x86/host/mcu/` (`libs/`, plus the `apps/` and `platform/` code they compile against fakes) / again with gcov + ASan/UBSan, report in `build_x86/coverage/report/` |
 
 There is one firmware image, `cm4_firmware.elf`, with every feature module in `apps/` linked in.
 The M4 has no flash: in both cases the firmware runs from RAM, so it is lost at power-off.
@@ -118,7 +118,7 @@ Hooks you leave out of `app_tasks.c` are weak no-ops. Rules for code called from
 ### 4. Keep the logic testable
 
 Put pure logic (filters, state machines, protocol parsers) in `libs/<name>/` with no HAL includes.
-It then builds for both the M4 and x64, and `just coverage` unit-tests it with sanitizers.
+It then builds for both the M4 and x86, and `just coverage` unit-tests it with sanitizers.
 `libs/heartbeat` and `tests/heartbeat` are the pattern:
 
 ```cmake

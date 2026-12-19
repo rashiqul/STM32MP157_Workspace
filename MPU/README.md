@@ -17,8 +17,8 @@ edit MPU/libs/<lib>  ->  just test       ->  just coverage          (x64 unit te
 | `just deploy-mpu <app>` | Builds, then copies the app to `/usr/local/bin/<app>` on the board |
 | `just run-mpu <app> [args]` | Deploys and runs it, output in your terminal |
 | `just debug-mpu <app>` | Deploys and starts it under `gdbserver :2345` |
-| `just test` | Builds and runs the `libs/` unit tests on x64 (MCU and MPU) |
-| `just coverage` | Same with gcov + ASan/UBSan; HTML report in `build_mpu/host-coverage/coverage/` |
+| `just build` / `just test` | Builds `libs/`, `apps/` and the unit tests for x86 in `build_x86/host/mpu/` / and runs the tests (MCU and MPU) |
+| `just coverage` | `just test`, then the tests again with gcov + ASan/UBSan; one HTML report for MCU and MPU in `build_x86/coverage/report/` |
 
 ## Layout
 
@@ -132,7 +132,7 @@ Unit tests run on x64 with GoogleTest (fetched into the build folder), so they n
    just test                                              # all unit tests, MCU and MPU
    just coverage                                          # + coverage, ASan, UBSan
    cd MPU && ctest --preset host -R Filter                # only the matching tests
-   build_mpu/host/tests/test_filter --gtest_filter='Filter.*'
+   build_x86/host/mpu/tests/test_filter --gtest_filter='Filter.*'
    ```
 
 For code that touches files or sysfs, pass the path in (as `libs/rproc` does with its sysfs

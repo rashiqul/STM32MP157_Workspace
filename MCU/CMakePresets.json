@@ -30,14 +30,16 @@
     },
     {
       "name": "host",
-      "displayName": "Host x64 (libs + unit tests)",
+      "displayName": "Host x86 (user code + unit tests)",
       "inherits": "base",
+      "binaryDir": "${sourceDir}/../build_x86/host/mcu",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
       "name": "host-coverage",
-      "displayName": "Host x64 coverage + ASan/UBSan",
+      "displayName": "Host x86 coverage + ASan/UBSan",
       "inherits": "base",
+      "binaryDir": "${sourceDir}/../build_x86/coverage/mcu",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "WS_COVERAGE": "ON",

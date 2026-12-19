@@ -1,6 +1,7 @@
 # Build output (all artifacts, compile DBs, clangd index, coverage reports)
 /build_mcu/
 /build_mpu/
+/build_x86/
 
 # OpenSTLinux SDK, installed in place by `just install-mpu-sdk` (5.5 GB, ST license, absolute paths)
 /MPU/sdk/

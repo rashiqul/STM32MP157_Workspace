@@ -3,7 +3,9 @@
 #     Project:     STM32MP157D-DK1 workspace (MCU: Cortex-M4, MPU: Cortex-A7 Linux)
 #     Description: Build, test, flash recipes. Run `just` to list them.
 #
-#     Build output:  build_mcu/<preset>   build_mpu/<preset>
+#     Build output:  build_mcu/<preset>   build_mpu/<preset>   (cross builds)
+#                    build_x86/host/{mcu,mpu}                  (x86: just build / just test)
+#                    build_x86/coverage/{mcu,mpu,report}       (x86 gcov + ASan/UBSan: just coverage)
 #     Host tools:    ~/Tools (override STM32MP_TOOLS_DIR), versions in tools/versions.env
 #
 # ******************************************************************************
@@ -62,7 +64,7 @@ configure: setup
     cd {{root}}/MPU && cmake --preset host-coverage --log-level=WARNING
     @if [ -d "{{OSTL_SDK_DIR}}" ]; then cd {{root}}/MPU && cmake --preset a7-debug --log-level=WARNING; \
      else echo "OpenSTLinux SDK not installed ({{OSTL_SDK_DIR}}): skipping build_mpu/a7-debug"; fi
-    @echo "Configured: build_mcu/{cm4-debug,host,host-coverage}, build_mpu/{a7-debug,host,host-coverage}"
+    @echo "Configured: build_mcu/cm4-debug, build_mpu/a7-debug, build_x86/{host,coverage}/{mcu,mpu}"
 
 [private]
 venv:
@@ -93,7 +95,7 @@ install-mpu-sdk archive:
 
 # ── Build ────────────────────────────────────────────────────────────────────────
 
-# Build hardware-independent app code (MCU + MPU libs and unit tests) for x64
+# Build the user code and unit tests for x86 (MCU libs + tested apps/platform, MPU libs + apps) -> build_x86/host/
 build: (cmake-build "MCU" "host") (cmake-build "MPU" "host")
 
 # Cross-build the Cortex-M4 firmware (BUILD_TYPE=debug|release)
@@ -108,32 +110,46 @@ _sdk:
 
 # ── Test ───────────────────────────────────────────────────────────────────────────
 
-# Run unit tests on x64 (no instrumentation)
-test: build
-    cd {{root}}/MCU && ctest --preset host
-    cd {{root}}/MPU && ctest --preset host
+# Build for x86 and run all unit tests (no instrumentation)
+test: build (_ctest "host")
 
-# Run unit tests with gcov coverage + ASan/UBSan; HTML report in build_*/host-coverage/coverage/
-coverage: (cmake-build "MCU" "host-coverage") (cmake-build "MPU" "host-coverage")
+# just test, then unit tests again with gcov + ASan/UBSan; gcovr HTML report in build_x86/coverage/report/
+coverage:
     #!/usr/bin/env bash
     set -euo pipefail
-    export ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1
-    for side in MCU MPU; do
-        build="{{root}}/build_${side,,}/host-coverage"
-        find "$build" -name '*.gcda' -delete
-        (cd "{{root}}/$side" && ctest --preset host-coverage)
-        if ! find "$build" -name '*.gcda' -print -quit | grep -q .; then
-            echo "$side: no instrumented code yet, skipping report"
-            continue
-        fi
-        mkdir -p "$build/coverage"
-        gcovr --root "{{root}}/$side" --filter "{{root}}/$side/libs/" \
-              --object-directory "$build" \
-              --html-details "$build/coverage/index.html" \
-              --print-summary --txt "$build/coverage/summary.txt"
-        cat "$build/coverage/summary.txt"
-        echo "$side report: $build/coverage/index.html"
-    done
+    just="{{just_executable()}} --justfile {{justfile()}}"
+    cov="{{root}}/build_x86/coverage"
+    report="$cov/report"
+
+    echo "==> [1/4] x86 build (build_x86/host)"
+    $just build
+
+    echo "==> [2/4] unit tests"
+    $just _ctest host
+
+    echo "==> [3/4] coverage + ASan/UBSan build (build_x86/coverage) and tests"
+    $just cmake-build MCU host-coverage
+    $just cmake-build MPU host-coverage
+    find "$cov" -name '*.gcda' -delete
+    ASAN_OPTIONS=detect_leaks=1:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1 \
+        $just _ctest host-coverage
+
+    echo "==> [4/4] gcovr report (build_x86/coverage/report)"
+    rm -rf "$report" && mkdir -p "$report"
+    gcovr --root "{{root}}" \
+          --filter "{{root}}/MCU/(libs|apps|platform/stm32mp157d-dk1/src)/" \
+          --filter "{{root}}/MPU/(libs|apps)/" \
+          --html-details "$report/index.html" \
+          --print-summary --txt "$report/summary.txt" \
+          "$cov/mcu" "$cov/mpu"
+    cat "$report/summary.txt"
+    echo "Coverage report: $report/index.html"
+
+# Run the MCU and MPU unit tests of an already built x86 preset (host | host-coverage)
+[private]
+_ctest preset:
+    cd {{root}}/MCU && ctest --preset {{preset}}
+    cd {{root}}/MPU && ctest --preset {{preset}}
 
 # ── Board connection (WSL2) ─────────────────────────────────────────────────────────
 
@@ -300,9 +316,9 @@ flash-mpu:
 
 # ── Clean ─────────────────────────────────────────────────────────────────────────────
 
-# Remove build outputs (build_mcu/, build_mpu/)
+# Remove build outputs (build_mcu/, build_mpu/, build_x86/)
 clean:
-    rm -rf {{root}}/build_mcu {{root}}/build_mpu
+    rm -rf {{root}}/build_mcu {{root}}/build_mpu {{root}}/build_x86
 
 # clean + Python env, caches and stray tool artifacts
 clean-all: clean

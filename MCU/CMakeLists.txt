@@ -3,7 +3,8 @@
 #
 #  Two build flavours from one tree (see CMakePresets.json):
 #    cm4-*   cross build: platform + STM32Cube + libs + apps   -> build_mcu/cm4-*/bin/cm4_firmware.elf
-#    host*   x64 build:   libs + unit tests only               -> build_mcu/host*
+#    host*   x86 build:   libs + unit tests (which compile the apps/platform code
+#            under test)                                    -> build_x86/{host,coverage}/mcu
 # ******************************************************************************
 cmake_minimum_required(VERSION 3.25)
 project(stm32mp157_mcu LANGUAGES C)

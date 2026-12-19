@@ -67,4 +67,5 @@ mcu_add_firmware(cm4_firmware
         include
     LIBS
         mcu::rtos
-        mcu::blinky)
+        mcu::blinky
+        mcu::sampler)

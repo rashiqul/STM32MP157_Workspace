@@ -5,7 +5,7 @@
  * The pattern logic is the hardware-independent libs/heartbeat (unit-tested on x64);
  * this module only binds it to the board LED.
  */
-#include "blinky/blinky.h"
+#include "blinky.h"
 
 #include "heartbeat/heartbeat.h"
 #include "stm32mp15xx_disco.h"

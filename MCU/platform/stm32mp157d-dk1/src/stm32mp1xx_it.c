@@ -58,6 +58,7 @@
 /* USER CODE END 0 */
 
 /* External variables --------------------------------------------------------*/
+extern IPCC_HandleTypeDef hipcc;
 /* USER CODE BEGIN EV */
 
 /* USER CODE END EV */
@@ -160,6 +161,23 @@ void DebugMon_Handler(void)
 /* For the available peripheral interrupt handler names,                      */
 /* please refer to the startup file (startup_stm32mp1xx.s).                    */
 /******************************************************************************/
+
+/**
+  * @brief IPCC RX1 occupied interrupt: the A7 sent a message or freed a buffer.
+  *        hipcc is defined in main.c.
+  */
+void IPCC_RX1_IRQHandler(void)
+{
+  HAL_IPCC_RX_IRQHandler(&hipcc);
+}
+
+/**
+  * @brief IPCC TX1 free interrupt: the A7 has read a channel the M4 notified.
+  */
+void IPCC_TX1_IRQHandler(void)
+{
+  HAL_IPCC_TX_IRQHandler(&hipcc);
+}
 
 /* USER CODE BEGIN 1 */
 

@@ -9,6 +9,9 @@
 #    stm32cube::cmsis      CMSIS core + device headers, core/device defines
 #    stm32cube::hal        STM32MP1xx HAL (all modules; hal_conf selects, --gc-sections trims)
 #    stm32cube::bsp_disco  STM32MP15xx_DISCO BSP (LEDs/buttons) — valid for DK1 and DK2
+#
+#    stm32cube_add_freertos(...)  -> stm32cube::freertos
+#    stm32cube_add_openamp()      -> stm32cube::openamp
 # ******************************************************************************
 include_guard(GLOBAL)
 
@@ -67,4 +70,46 @@ function(stm32cube_add_freertos)
         "${rtos}/portable/GCC/ARM_CM4F")
     target_link_libraries(stm32cube_freertos PUBLIC ${arg_CONF})
     target_compile_options(stm32cube_freertos PRIVATE -w)
+endfunction()
+
+#    stm32cube_add_openamp()
+#      Creates stm32cube::openamp: libmetal (FreeRTOS port) + open-amp (RPMsg remote side),
+#      with the source list and defines of ST's OpenAMP_FreeRTOS_echo example.
+#      Needs stm32cube::freertos. The ST glue (openamp.c, mbox_ipcc.c, rsc_table.c) and
+#      virtual_driver/ (it includes the glue's openamp.h) live in the platform (platform_ipc).
+function(stm32cube_add_openamp)
+    set(amp "${STM32CUBE_DIR}/Middlewares/Third_Party/OpenAMP")
+    set(metal "${amp}/libmetal/lib")
+
+    add_library(stm32cube_openamp STATIC
+        "${metal}/device.c"
+        "${metal}/init.c"
+        "${metal}/io.c"
+        "${metal}/log.c"
+        "${metal}/shmem.c"
+        "${metal}/system/freertos/condition.c"
+        "${metal}/system/freertos/freertos_device.c"
+        "${metal}/system/freertos/freertos_init.c"
+        "${metal}/system/freertos/freertos_io.c"
+        "${metal}/system/freertos/freertos_shmem.c"
+        "${metal}/system/freertos/template/sys.c"
+        "${metal}/system/freertos/time.c"
+        "${amp}/open-amp/lib/remoteproc/remoteproc_virtio.c"
+        "${amp}/open-amp/lib/rpmsg/rpmsg.c"
+        "${amp}/open-amp/lib/rpmsg/rpmsg_virtio.c"
+        "${amp}/open-amp/lib/virtio/virtio.c"
+        "${amp}/open-amp/lib/virtio/virtqueue.c")
+    add_library(stm32cube::openamp ALIAS stm32cube_openamp)
+    target_include_directories(stm32cube_openamp SYSTEM PUBLIC
+        "${metal}/include"
+        "${amp}/open-amp/lib/include")
+    # PUBLIC: the libmetal/open-amp headers change shape with these.
+    target_compile_definitions(stm32cube_openamp PUBLIC
+        METAL_FREERTOS
+        METAL_INTERNAL
+        METAL_MAX_DEVICE_REGIONS=2
+        NO_ATOMIC_64_SUPPORT
+        VIRTIO_SLAVE_ONLY)
+    target_link_libraries(stm32cube_openamp PUBLIC stm32cube::freertos)
+    target_compile_options(stm32cube_openamp PRIVATE -w)
 endfunction()

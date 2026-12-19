@@ -39,7 +39,9 @@
 #include <time.h>
 #include <sys/time.h>
 #include <sys/times.h>
+#include <assert.h>
 
+#include "main.h"
 
 /* Variables */
 //#undef errno
@@ -165,4 +167,19 @@ int _execve(char *name, char **argv, char **env)
 {
 	errno = ENOMEM;
 	return -1;
+}
+
+/* Failed assert() (used by libmetal/OpenAMP). Replaces newlib's handler, which prints
+ * the message with fiprintf and so pulls in stdio and malloc (needs _sbrk, not provided).
+ * Traps like Error_Handler so an attached debugger stops at the failure. */
+void __assert_func(const char *file, int line, const char *func, const char *expr)
+{
+	(void)file;
+	(void)line;
+	(void)func;
+	(void)expr;
+	Error_Handler();
+	for (;;)
+	{
+	}
 }

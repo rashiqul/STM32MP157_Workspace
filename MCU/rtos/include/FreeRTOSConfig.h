@@ -69,6 +69,7 @@ void rtos_assert_failed(const char *file, int line);
 #define INCLUDE_xTaskGetCurrentTaskHandle   1
 #define INCLUDE_uxTaskGetStackHighWaterMark 1
 #define INCLUDE_eTaskGetState               1
+#define INCLUDE_xSemaphoreGetMutexHolder    1 /* libmetal's FreeRTOS mutex (OpenAMP) */
 
 /* --- Cortex-M4 interrupt priorities -------------------------------------------------
  * 4 priority bits on the STM32MP1 M4. ISRs that call FreeRTOS *FromISR() APIs must use
